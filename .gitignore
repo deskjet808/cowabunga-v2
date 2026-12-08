@@ -1,0 +1,7 @@
+.claude/
+.mock/
+__pycache__/
+
+# Preview copy: live data and the data tools stay in the main surf-forecast repo
+data/
+tools/

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cowabunga</title>
+<meta name="description" content="Longboard dawn-patrol forecast for the Sunshine Coast, Caloundra to Noosa. Go, maybe or skip, with the facts behind every spot.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cowabunga">
+<meta property="og:title" content="Cowabunga">
+<meta property="og:description" content="Go, maybe or skip? Longboard forecast for Caloundra to Noosa, with the facts behind every spot.">
+<meta property="og:url" content="https://deskjet808.github.io/surf-forecast/">
+<meta property="og:image" content="https://deskjet808.github.io/surf-forecast/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0f13">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cowabunga v2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://marine-api.open-meteo.com" crossorigin>
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+<link rel="preconnect" href="https://www.data.qld.gov.au" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="splash" id="splash" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="84" height="84"></div>
+
+<header class="bar">
+  <a class="brand" href="#/today"><img src="icons/icon-192.png" alt="" width="28" height="28"><b>Cowabunga</b></a>
+  <button class="fresh busy" id="fresh" aria-label="Data status"><i></i><span>Loading</span></button>
+  <button class="iconbtn" id="refresh" aria-label="Refresh forecast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</header>
+
+<main id="app" aria-live="polite"></main>
+
+<nav class="tabs" aria-label="Main">
+  <a class="tab" data-tab="today" href="#/today">Today</a>
+  <a class="tab" data-tab="outlook" href="#/outlook">Outlook</a>
+  <a class="tab" data-tab="settings" href="#/settings">Settings</a>
+</nav>
+
+<noscript><p style="padding:2rem;color:#fff">Cowabunga needs JavaScript to draw the forecast.</p></noscript>
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="guides.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

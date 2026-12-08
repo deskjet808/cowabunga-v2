@@ -174,6 +174,8 @@
     const sp = safety && safety.spots && safety.spots[id];
     const w = sp && sp.week && sp.week.find((x) => x.d === date);
     if (!w) return null;
+    // A day with no times means no patrol that day (some beaches are never patrolled).
+    if (!w.s || !w.e) return { patrolled: false, text: sp.week.some((x) => x.s) ? 'No patrol on this day' : 'No lifeguard patrol at this beach', hazard: sp.hazard };
     const startH = +w.s.slice(0, 2) + +w.s.slice(3) / 60, endH = +w.e.slice(0, 2) + +w.e.slice(3) / 60;
     const clk = (t) => clock(`2000-01-01T${t}`);
     return { patrolled: hour >= startH && hour < endH, text: `Patrolled ${clk(w.s)} to ${clk(w.e)}`, hazard: sp.hazard };

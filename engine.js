@@ -56,15 +56,19 @@
 
   function windInfo(R, spot, w) {
     if (!w || w.s == null || w.d == null) return { cat: 'cross', sc: 0.5, light: false, missing: true };
-    const W = R.wind, s = w.s, ang = angDiff(w.d, spot.offshore);
+    const W = R.wind, ang = angDiff(w.d, spot.offshore);
+    // Headland shelter: wind from the spot's `shelter` arc (degrees, clockwise from..to) is blocked by
+    // the headland, so it reaches the break at `factor` of its strength (gusts too).
+    const sh = spot.shelter, sheltered = !!sh && angDiff(w.d, (sh.from + ((sh.to - sh.from + 360) % 360) / 2) % 360) <= ((sh.to - sh.from + 360) % 360) / 2;
+    const s = sheltered ? w.s * sh.factor : w.s, g = sheltered && w.g != null ? w.g * sh.factor : w.g;
     const cat = s < W.glassy ? 'glassy' : ang <= W.offshoreMaxAngle ? 'offshore' : ang <= W.crossMaxAngle ? 'cross' : 'onshore';
     let sc;
     if (cat === 'glassy') sc = 1;
     else if (cat === 'offshore') sc = s <= W.offshoreTooStrong ? 1 : clamp(1 - (s - W.offshoreTooStrong) / 20, 0.4, 1);
     else if (cat === 'cross') sc = s <= W.light ? 0.92 : clamp(0.92 - ((s - W.light) / (W.crossBlownOut - W.light)) * 0.8, 0.06, 0.92);
     else { const L = W.lightOnshore; sc = s <= W.light ? L : clamp(L - ((s - W.light) / (W.onshoreBlownOut - W.light)) * (L - 0.05), 0.03, L); }
-    if (w.g > W.gustPenaltyFrom) sc *= clamp(1 - (w.g - W.gustPenaltyFrom) / 60, 0.75, 1);
-    return { cat, sc, light: s <= W.light };
+    if (g > W.gustPenaltyFrom) sc *= clamp(1 - (g - W.gustPenaltyFrom) / 60, 0.75, 1);
+    return { cat, sc, light: s <= W.light, sheltered };
   }
 
   const STATE = (s) => (s >= 0.75 ? 'good' : s >= 0.45 ? 'ok' : 'bad');
@@ -97,7 +101,7 @@
     const wI = windInfo(R, spot, h.wind);
     const ratio = wwEff / Math.max(0.15, surf);
     const chop = clamp((ratio - R.chop.startRatio) / (R.chop.fullRatio - R.chop.startRatio), 0, 1) * R.chop.maxPenalty
-      * (wI.cat === 'offshore' || wI.cat === 'glassy' ? 0.5 : 1);
+      * (wI.cat === 'offshore' || wI.cat === 'glassy' || wI.sheltered ? 0.5 : 1);
     const tideOn = spot.tide !== 'all' && R._tideMode !== 'ignore';
     const tS = !tideOn ? 1 : !h.tide ? 0.5 : clamp(1 - Math.abs(h.tide.norm - R.tideTargets[spot.tide]) * 1.6, 0, 1);
 
@@ -126,7 +130,7 @@
         open: openH, dir: h.sw && h.sw.d, per: h.sw && h.sw.p, reach, ideal: spot.swell.ideal,
         offBy: main && main.d != null ? Math.round(angDiff(main.d, spot.swell.ideal)) : null },
       { key: 'size', label: 'Size', score: flag ? Math.min(sS, 0.2) : sS, state: flag ? 'bad' : STATE(sS), surf },
-      { key: 'wind', label: 'Wind', score: wI.sc, state: STATE(wI.sc), cat: wI.cat, light: wI.light,
+      { key: 'wind', label: 'Wind', score: wI.sc, state: STATE(wI.sc), cat: wI.cat, light: wI.light, sheltered: !!wI.sheltered,
         speed: h.wind ? h.wind.s : null, gust: h.wind ? h.wind.g : null, dir: h.wind ? h.wind.d : null, missing: !!wI.missing },
       { key: 'period', label: 'Period', score: pS * (1 - chop), state: STATE(pS * (1 - chop)), period, chop },
       { key: 'tide', label: 'Tide', score: tS, state: tideOn ? STATE(tS) : 'good', pref: spot.tide, ignored: !tideOn, tide: h.tide },

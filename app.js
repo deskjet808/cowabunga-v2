@@ -39,7 +39,7 @@
     const s = Math.round(f.speed);
     if (f.cat === 'glassy') return `glassy, ${s}${NB}km/h`;
     const kind = f.cat === 'offshore' ? 'offshore' : f.cat === 'cross' ? 'cross-shore' : 'onshore';
-    return `${s}${NB}km/h ${cmp(f.dir)} ${kind}` + (f.gust > C.rating.wind.gustPenaltyFrom ? `, gusts ${Math.round(f.gust)}` : '');
+    return `${s}${NB}km/h ${cmp(f.dir)} ${kind}${f.sheltered ? ' (sheltered by the headland)' : ''}` + (f.gust > C.rating.wind.gustPenaltyFrom ? `, gusts ${Math.round(f.gust)}` : '');
   };
   const tideWords = (t) => (!t ? 'no tide data' : `${t.norm < 0.25 ? 'low' : t.norm > 0.75 ? 'high' : 'mid'}${t.norm >= 0.25 && t.norm <= 0.75 ? (t.rising ? ' and rising' : ' and falling') : ''}`);
   const PREF = { low: 'low', lowmid: 'low to mid', mid: 'mid', midhigh: 'mid to high', high: 'high', all: 'any' };
@@ -58,7 +58,7 @@
         if (f.state === 'bad' && f.surf > R().size.hardMax) return { v: `${len(f.surf)} at the break`, d: `Over your ${len(L.tooBig)} limit.` };
         return { v: `${len(f.surf)} at the break`, d: rule };
       }
-      case 'wind': return { v: windWords(f), d: f.cat === 'offshore' ? 'Wind holding the face up.' : f.cat === 'glassy' ? 'Smooth surface.' : f.cat === 'cross' ? 'Side-on, some texture.' : 'Pushing against the waves.' };
+      case 'wind': return { v: windWords(f), d: f.sheltered ? 'The headland blocks most of this wind.' : f.cat === 'offshore' ? 'Wind holding the face up.' : f.cat === 'glassy' ? 'Smooth surface.' : f.cat === 'cross' ? 'Side-on, some texture.' : 'Pushing against the waves.' };
       case 'period': return { v: `${Math.round(f.period)}${NB}s${f.chop > 0.12 ? ', choppy' : ''}`, d: f.period >= 10 ? 'Long gaps: clean, powerful waves.' : f.period >= 7 ? 'Medium period: decent shape.' : 'Short period: weak, mushy waves.' };
       case 'tide': return f.ignored ? { v: 'Not counted', d: S.limits.tide === 'ignore' ? 'You set tide to be ignored.' : 'Works at any tide.' }
         : { v: tideWords(f.tide), d: `This spot likes ${PREF[f.pref]} tide.` };

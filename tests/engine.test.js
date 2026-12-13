@@ -123,3 +123,14 @@ test('confidence note never contradicts the level', () => {
     if (s.level === 3) assert.ok(!/disagree/.test(s.note), s.note);
   }
 });
+
+test('headland shelter softens only winds from the sheltered side', () => {
+  const alex = spot('alex'), sheltered = { ...alex, shelter: { from: 120, to: 175, factor: 0.6 } };
+  const se = hour({ sw: { h: 1.2, d: 130, p: 9 }, wind: { s: 24, d: 135, g: 34 } });
+  const a = E.rate(R0, alex, se), b = E.rate(R0, sheltered, se);
+  assert.ok(b.score > a.score, `${a.score} -> ${b.score}`);
+  assert.equal(b.factors[2].sheltered, true);
+  const ne = hour({ sw: { h: 1.2, d: 130, p: 9 }, wind: { s: 24, d: 45, g: 34 } });
+  assert.equal(E.rate(R0, sheltered, ne).score, E.rate(R0, alex, ne).score);
+  assert.equal(E.rate(R0, alex, se).factors[2].sheltered, false);
+});

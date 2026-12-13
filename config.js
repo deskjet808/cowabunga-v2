@@ -188,7 +188,7 @@ window.DAWNIE = {
       buoy: 'Mooloolaba', tidePort: 'mooloolaba',
       note: "Open beach across the river from Noosa (ferry or 4WD). Banks shift with the river; clean in light W\u2013SW winds." },
 
-    { id: 'noosa-bar', name: 'Noosa River Bar, Noosa Heads', short: 'Noosa Bar', region: 'sc', mine: true, type: 'beach',
+    { id: 'noosa-bar', name: 'Noosa River Bar, Noosa Heads', short: 'Noosa Bar', region: 'sc', type: 'beach',
       lat: -26.38018, lon: 153.08124, faces: 35, offshore: 215,
       swell: { ideal: 75, spread: 40 }, sizeFactor: 0.5, tide: 'mid',
       buoy: 'Mooloolaba', tidePort: 'mooloolaba',

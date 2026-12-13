@@ -126,7 +126,7 @@ main { max-width: 640px; margin: 0 auto; padding: 8px var(--pad) 24px; }
 .bestline .bl { color: var(--mute); flex-basis: 100%; }
 .tablewrap { border-radius: var(--radius); border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
 table.hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.hours th, .hours td { padding: 8px 6px; text-align: left; border-top: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
+.hours th, .hours td { padding: 8px 4px; text-align: left; border-top: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
 .hours thead th { border-top: 0; color: var(--mute); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
 .hours tbody th { font-weight: 500; color: var(--mute); width: 40px; }
 .hours td small { display: block; margin-left: 14px; }

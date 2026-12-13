@@ -144,13 +144,33 @@ table.hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 /* Outlook */
 .h { font-size: 26px; letter-spacing: -.02em; margin: 10px 0 4px; }
 .sub { color: var(--mute); margin: 0 0 12px; font-size: 14px; }
-.outlook { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
-.outlook.dim { opacity: .65; }
-.orow { width: 100%; display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left; padding: 11px 12px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); }
-.od b { display: block; font-weight: 500; }
-.ov { font-weight: 600; } .ov.go { color: var(--r3); } .ov.maybe { color: var(--r2); } .ov.skip { color: var(--r1); }
+/* Outlook: one colour-coded column per day, swipe for the trend days */
+.ostrip { display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad); margin: 0 calc(-1 * var(--pad)); padding: 2px var(--pad) 6px; scrollbar-width: none; }
+.ostrip::-webkit-scrollbar { display: none; }
+.oday { flex: 0 0 calc((100% - 24px) / 7); min-width: 42px; display: grid; justify-items: center; gap: 3px; padding: 7px 0 8px; border-radius: 12px; border: 1px solid transparent; scroll-snap-align: start; }
+.oday small { font-size: 11px; color: var(--mute); } .oday b { font-size: 16px; font-weight: 600; line-height: 1.1; }
+.oday[aria-selected="true"] { background: var(--panel2); border-color: var(--line); }
+.oday.trend { opacity: .55; } .oday.trend[aria-selected="true"] { opacity: 1; }
+.otile { width: 30px; height: 30px; border-radius: 9px; margin-top: 2px; background: var(--flat); }
+.otri { display: flex; gap: 2px; } .otri i { width: 8px; height: 4px; border-radius: 2px; background: var(--flat); opacity: .9; }
+.otri i.top { box-shadow: 0 0 0 1px var(--text); }
+.ostrip-gap { flex: 0 0 1px; margin: 10px 3px; background: var(--line); }
+.otile.r1, .otri i.r1, .olegend i.r1 { background: var(--r1); } .otile.r2, .otri i.r2, .olegend i.r2 { background: var(--r2); }
+.otile.r3, .otri i.r3, .olegend i.r3 { background: var(--r3); } .otile.r4, .otri i.r4, .olegend i.r4 { background: var(--r4); }
+.otile.r5, .otri i.r5, .olegend i.r5 { background: var(--r5); } .otile.big, .otri i.big, .olegend i.big { background: var(--big); }
+.otile.flat, .otri i.flat, .olegend i.flat { background: var(--flat); }
+.otri i.none { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.olegend { display: flex; flex-wrap: wrap; gap: 4px 9px; margin: 8px 0 2px; font-size: 11.5px; color: var(--mute); }
+.olegend span { display: inline-flex; align-items: center; gap: 5px; } .olegend i { width: 10px; height: 10px; border-radius: 3px; }
+.ohint { font-size: 12px; color: var(--mute); margin: 4px 0 0; } .odetail .ohint { margin-top: 10px; }
+.odetail { margin-top: 14px; } .odetail h2 { font-size: 19px; margin: 0 0 2px; } .odetail .sub { margin-bottom: 10px; }
+.oblocks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.orow2 { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; padding: 10px; border-radius: 12px; background: var(--bg, transparent); border: 1px solid var(--line); }
+.orow2.best { border-color: var(--r3); } .orow2.off { opacity: .5; }
+.orow2 em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--r3); margin-left: 4px; text-transform: uppercase; letter-spacing: .05em; }
+.chip.none { background: transparent; color: var(--mute); box-shadow: inset 0 0 0 1px var(--line); }
 .ow { min-width: 0; }
-.ow b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ow small { display: block; line-height: 1.35; margin-top: 1px; }
+.ow b { display: block; font-weight: 500; } .ow small { display: block; line-height: 1.35; margin-top: 1px; }
 .oc { display: grid; justify-items: end; gap: 3px; white-space: nowrap; }
 
 /* Settings */

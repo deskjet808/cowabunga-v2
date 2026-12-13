@@ -92,7 +92,7 @@
 
   /* ---------------- State ---------------- */
   let model = null, loaded = null, sources = {}, safety = null, live = null, loadError = null;
-  const ui = { date: null, block: null, sort: 'best', open: null, showBad: false, outlookTrend: false };
+  const ui = { date: null, block: null, sort: 'best', open: null, showBad: false, oDay: null };
 
   /* ---------------- Loading ---------------- */
   let busy = false;
@@ -133,7 +133,9 @@
     document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-current', String(t.dataset.tab === rt.name || (rt.name === 'spot' && t.dataset.tab === 'today'))));
     const app = $('#app');
     if (!model) { app.innerHTML = loadError ? errorView() : skeleton(); paintFresh(); return; }
+    const stripX = ($('.ostrip') || {}).scrollLeft || 0; // keep the Outlook day strip where it was swiped to
     app.innerHTML = rt.name === 'today' ? todayView() : rt.name === 'spot' ? spotView(rt.id) : rt.name === 'outlook' ? outlookView() : settingsView();
+    if ($('.ostrip')) $('.ostrip').scrollLeft = stripX;
     paintFresh();
   }
 
@@ -318,21 +320,42 @@
   /* ---------------- Outlook ---------------- */
   function outlookView() {
     const days = D.dayList(model, 16);
-    const row = (d) => {
-      const slots = pickBest(d, ui.block);
-      if (!slots.length) return '';
-      const top = slots[0], r = top.best.r, v = E.verdict(r, C.ui.verdict);
-      const conf = E.confidence(top.hrs, Math.max(0, D.leadDays(d)), C.confidence);
-      const n = slots.filter((s) => s.best.r.rating >= 3 && !s.best.r.flag).length;
-      return `<li><button class="orow ${v}" data-goto="${d}"><span class="od"><b>${dayName(d)}</b><small>${dm(d)}</small></span>
-        <span class="ow"><b>${esc(top.sp.spot.short)} ${hourLbl(top.best.hour)}</b><small>${len(r.surf)} · ${Math.round(r.period)}${NB}s · ${r.flag ? (r.flag === 'flat' ? 'flat' : 'too big') : windWords(r.factors[2])}</small></span>
-        <span class="oc"><span class="ov ${v}">${v === 'go' ? 'Go' : v === 'maybe' ? 'Maybe' : 'Skip'}</span><span class="conf l${conf.level}" title="${conf.word} confidence"><i></i><i></i><i></i></span><small>${n}/${slots.length} good</small></span></button></li>`;
+    // For each day: the best spot in each of Dawn, Midday and Arvo, and the best of the three.
+    const info = days.map((d) => {
+      const blocks = D.BLOCKS.map((b) => { const slots = pickBest(d, b.id); return { b, top: slots[0] || null, slots }; });
+      const have = blocks.filter((x) => x.top);
+      const best = have.length ? have.reduce((a, x) => (x.top.best.r.score > a.top.best.r.score ? x : a)) : null;
+      return { d, blocks, best, trend: D.leadDays(d) >= 7 };
+    }).filter((x) => x.best);
+    if (!info.length) return '<h1 class="h">Outlook</h1><p class="empty">No forecast yet.</p>';
+    if (!ui.oDay || !info.some((x) => x.d === ui.oDay)) ui.oDay = info[0].d;
+    const cls = (top) => (top ? ratingClass(top.best.r) : 'none');
+    const firstTrend = info.findIndex((x) => x.trend);
+    const col = (x, i) => `${i === firstTrend ? '<span class="ostrip-gap" aria-hidden="true"></span>' : ''}<button role="tab" class="oday${x.trend ? ' trend' : ''}" aria-selected="${x.d === ui.oDay}" data-oday="${x.d}" aria-label="${dayName(x.d)} ${dm(x.d)}: best ${ratingWord(x.best.top.best.r)}">
+        <small>${dayName(x.d) === 'Today' ? 'Today' : wdOf(x.d)}</small><b>${+x.d.slice(8, 10)}</b>
+        <span class="otile ${cls(x.best.top)}"></span>
+        <span class="otri">${x.blocks.map((k) => `<i class="${cls(k.top)}${k === x.best ? ' top' : ''}"></i>`).join('')}</span></button>`;
+    const sel = info.find((x) => x.d === ui.oDay);
+    const blockRow = (k) => {
+      if (!k.top) return `<li><div class="orow2 off"><span class="chip none">-</span><span class="ow"><b>${k.b.name}</b><small>${sel.d === today() ? 'Over for today' : 'Not in the forecast'}</small></span></div></li>`;
+      const r = k.top.best.r, conf = E.confidence(k.top.hrs, Math.max(0, D.leadDays(sel.d)), C.confidence);
+      const n = k.slots.filter((s) => s.best.r.rating >= 3 && !s.best.r.flag).length;
+      return `<li><button class="orow2${k === sel.best ? ' best' : ''}" data-goblock="${sel.d}|${k.b.id}">${chip(r)}
+        <span class="ow"><b>${k.b.name}${k === sel.best ? ' <em>Best</em>' : ''}</b><small>${esc(k.top.sp.spot.short)} ${hourLbl(k.top.best.hour)} · ${len(r.surf)} · ${Math.round(r.period)}${NB}s · ${r.flag ? (r.flag === 'flat' ? 'flat' : 'too big') : windWords(r.factors[2])}</small></span>
+        <span class="oc"><span class="conf l${conf.level}" title="${conf.word} confidence"><i></i><i></i><i></i></span><small>${n ? `${n} spot${n > 1 ? 's' : ''} good` : 'none good'}</small></span></button></li>`;
     };
-    const firm = days.slice(0, 7), trend = days.slice(7);
-    return `<h1 class="h">Outlook</h1><p class="sub">Best spot each day for the ${blockName().toLowerCase()}. Tap a day to see every spot.</p>
-      ${blockSeg()}
-      <ul class="outlook">${firm.map(row).join('')}</ul>
-      ${trend.length ? `<button class="more" data-trend="1" aria-expanded="${ui.outlookTrend}">${ui.outlookTrend ? 'Hide' : 'Show'} days 8 to ${days.length}: trend only, low confidence</button>${ui.outlookTrend ? `<ul class="outlook dim">${trend.map(row).join('')}</ul>` : ''}` : ''}`;
+    const legend = [['r5', 'Epic'], ['r4', 'Great'], ['r3', 'Good'], ['r2', 'Fair'], ['r1', 'Poor'], ['flat', 'Flat'], ['big', 'Too big']]
+      .map(([c, w]) => `<span><i class="${c}"></i>${w}</span>`).join('');
+    return `<h1 class="h">Outlook</h1><p class="sub">Best surf each day across your spots. Tap a day to see dawn, midday and arvo.</p>
+      <div class="ostrip" role="tablist" aria-label="Day">${info.map(col).join('')}</div>
+      <p class="olegend">${legend}</p>
+      ${firstTrend > 0 ? `<p class="ohint">Swipe for days ${firstTrend + 1} to ${info.length}. Those are a rough trend only.</p>` : ''}
+      <section class="card odetail">
+        <h2>${dayName(sel.d)}${dayName(sel.d) === wdOf(sel.d) ? '' : ' ' + wdOf(sel.d)} ${dm(sel.d)}</h2>
+        <p class="sub">Best: <b>${sel.best.b.name}</b>, ${esc(niceName(sel.best.top.sp.spot))} around ${hourLbl(sel.best.top.best.hour)}.${sel.trend ? ' Trend only, low confidence this far out.' : ''}</p>
+        <ul class="oblocks">${sel.blocks.map(blockRow).join('')}</ul>
+        <p class="ohint">Tap a time to see every spot.</p>
+      </section>`;
   }
 
   /* ---------------- Settings ---------------- */
@@ -372,7 +395,8 @@
     else if (d.sort) { ui.sort = d.sort; render(); }
     else if (d.open) { ui.open = ui.open === d.open ? null : d.open; render(); }
     else if (d.showbad) { ui.showBad = !ui.showBad; render(); }
-    else if (d.trend) { ui.outlookTrend = !ui.outlookTrend; render(); }
+    else if (d.oday) { ui.oDay = d.oday; render(); }
+    else if (d.goblock) { const [dt, bl] = d.goblock.split('|'); ui.date = dt; ui.block = bl; ui.open = null; go('#/today'); }
     else if (d.goto) { ui.date = d.goto; ui.open = null; go('#/today'); }
     else if (d.tide) { S.limits.tide = d.tide; applyLimits(); }
     else if (d.units) { S.units = d.units; S.save(); render(); }

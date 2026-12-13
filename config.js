@@ -152,9 +152,10 @@ window.DAWNIE = {
     { id: 'alex', name: 'Alexandra Headland', short: 'Alex Headland', region: 'sc', mine: true, type: 'point',
       lat: -26.67150, lon: 153.11250, faces: 45, offshore: 225,
       swell: { ideal: 120, spread: 50 }, wrap: 0.3, sizeFactor: 0.85, tide: 'mid',
+      shelter: { from: 120, to: 175, factor: 0.6 }, // headland blocks ESE to S winds
       buoy: 'Mooloolaba', tidePort: 'mooloolaba',
       log: "Mellow right point on small swells",
-      note: 'Right off the bluff into Alex beach plus beach peaks. Likes SE groundswell; SE wind is cross-shore, so go early or in S–SW winds.' },
+      note: 'Right off the bluff into Alex beach plus beach peaks. Likes SE groundswell; the headland shelters it from SE winds, and S–SW winds are offshore.' },
 
     { id: 'moffat', name: 'Moffat Beach', short: 'Moffat', region: 'sc', mine: true, type: 'point',
       lat: -26.79010, lon: 153.14670, faces: 55, offshore: 235,
@@ -288,6 +289,7 @@ window.DAWNIE = {
     { id: 'the-bluff', name: 'The Bluff, Alexandra Headland', short: 'Alex Bluff', region: 'sc', mine: true, type: 'point',
       lat: -26.67103, lon: 153.11491, faces: 50, offshore: 230,
       swell: { ideal: 120, spread: 50 }, wrap: 0.3, sizeFactor: 0.85, tide: 'mid',
+      shelter: { from: 120, to: 175, factor: 0.6 }, // headland blocks ESE to S winds
       buoy: 'Mooloolaba', tidePort: 'mooloolaba',
       note: "Rocky bluff at the south end of Alex. Right-hander in SE swell and S winds; rocky entry." },
 

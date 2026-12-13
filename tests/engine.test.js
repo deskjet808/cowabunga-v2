@@ -125,7 +125,9 @@ test('confidence note never contradicts the level', () => {
 });
 
 test('headland shelter softens only winds from the sheltered side', () => {
-  const alex = spot('alex'), sheltered = { ...alex, shelter: { from: 120, to: 175, factor: 0.6 } };
+  const { shelter, ...alex } = spot('alex'); // Alex without its shelter, for comparison
+  const sheltered = { ...alex, shelter: { from: 120, to: 175, factor: 0.6 } };
+  assert.deepEqual(shelter, sheltered.shelter, 'Alex is configured with this shelter');
   const se = hour({ sw: { h: 1.2, d: 130, p: 9 }, wind: { s: 24, d: 135, g: 34 } });
   const a = E.rate(R0, alex, se), b = E.rate(R0, sheltered, se);
   assert.ok(b.score > a.score, `${a.score} -> ${b.score}`);
